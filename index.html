@@ -107,7 +107,7 @@ kbd{background:#0e0c1a;border:1px solid var(--line);border-radius:6px;padding:0 
   <div class="row"><button id="bxExp">📤 Batch Export</button><label class="mut"><input type="checkbox" id="bxVoice" checked> குரலுடன்</label><button id="bxImp">📥 Batch Import</button><input type="file" id="bxFile" accept=".json,application/json" style="display:none"><span class="mut" id="bxSt"></span></div>
   <div class="mut" style="font-size:12px">Phone ⇄ PC: Export செய்த file-ஐ WhatsApp / Drive / Email மூலம் மற்ற device-க்கு அனுப்பி, அங்கே <b>📥 Import</b> செய்யுங்கள். Script, schedule, ✓ நிலைகள், குரல் வரும் — render ஆன வீடியோக்கள் வராது (அவை YouTube-க்குப் போகின்றன).</div>
   <textarea id="src" placeholder="#QUIZ | no: 1 | format: short | audience: kids&#10;TITLE: …&#10;HOOK: …&#10;Q: spell | 🍎 | A _ P L E | B, P, D | P | …"></textarea>
-  <div class="row"><button class="pri big" id="parse">✓ சரிபார் &amp; சேமி</button><button id="fixCopy" style="display:none">📋 FIX (பிழைகளை Gemini-க்கு)</button><span id="pSt" class="mut"></span></div>
+  <div class="row"><button class="pri big" id="parse">✓ சரிபார் &amp; சேமி</button><button id="reviewCopy" title="Gemini தன் batch-ஐ தர விதிகளுடன் சரிபார்த்து, தவறான கேள்விகளை மாற்றித் தரும்">🔎 REVIEW (Gemini சரிபார்க்க)</button><button id="fixCopy" style="display:none">📋 FIX (பிழைகளை Gemini-க்கு)</button><span id="pSt" class="mut"></span></div>
   <ul id="pErr" class="mut"></ul>
  </div>
  <div class="card"><h2>வீடியோக்கள்</h2><div id="vlist" class="vlist mut">இன்னும் இல்லை.</div></div>
@@ -161,7 +161,7 @@ kbd{background:#0e0c1a;border:1px solid var(--line);border-radius:6px;padding:0 
 <!-- ⑤ SCHEDULE -->
 <section id="s5">
  <div class="card"><h2>Schedule — YouTube + Facebook (bulk)</h2>
-  <div class="row"><label>தொடக்கத் தேதி <input type="date" id="pStart"></label><label>நேரங்கள் <input type="text" id="pTimes" value="18:30" style="min-width:120px" title="ஒரு நாளில் பல: 07:30, 18:30"></label><label><input type="checkbox" id="pLongSun" checked> நீண்ட வீடியோ ஞாயிறு மட்டும்</label><span class="mut" id="pTz"></span></div>
+  <div class="row"><label>தொடக்கத் தேதி <input type="date" id="pStart"></label><label>நேரங்கள் <input type="text" id="pTimes" value="07:30, 18:30" style="min-width:120px" title="ஒரு நாளில் பல: 07:30, 18:30"></label><label><input type="checkbox" id="pLongSun" checked> நீண்ட வீடியோ ஞாயிறு மட்டும்</label><span class="mut" id="pTz"></span></div>
   <div class="card mob" style="background:#2a1f4a"><b>📱 Phone-இல்:</b> ஒவ்வொரு வீடியோ அட்டையிலும் <b>📤 Share</b> → <b>YouTube</b> (அல்லது Facebook / Meta Business Suite) → title/description-ஐ இங்கிருந்து copy-paste → Visibility → <b>Schedule</b> → தேதி, நேரம். <b>⬇ சேமி</b> அழுத்தினால் வீடியோ phone-இன் Downloads-க்குப் போகும்.</div>
   <div class="row"><button class="pri" id="pSave">💾 publish_plan.json + schedule.csv சேமி</button><span id="pSaveSt" class="mut"></span></div>
   <div class="steps">
@@ -180,6 +180,7 @@ kbd{background:#0e0c1a;border:1px solid var(--line);border-radius:6px;padding:0 
   <div class="row"><label>YouTube link <input type="url" id="cYt" placeholder="https://youtube.com/@…" style="min-width:300px"></label></div>
   <div class="row"><label>Facebook link <input type="url" id="cFb" placeholder="https://facebook.com/…" style="min-width:300px"></label></div>
   <div class="row"><label>சிந்திக்கும் நேரம் (Shorts countdown) <select id="cThink"><option value="5">5 வினாடி</option><option value="6">6 வினாடி</option><option value="7" selected>7 வினாடி (பரிந்துரை)</option><option value="8">8 வினாடி</option><option value="10">10 வினாடி</option></select></label><span class="mut" style="font-size:12px">6+ வினாடி என்றால் பாதி நேரத்தில் ஒரு தவறான விடை ✕ ஆகும் (50:50) — பார்வையாளர் கடைசி வரை பார்ப்பார்.</span></div>
+  <div class="row"><label><input type="checkbox" id="cTamil"> கேள்விகளில் தமிழ் சொற்கள் அனுமதி (இயல்பு: English மட்டும் — உலகெங்கும் உள்ள பார்வையாளர்களுக்கு)</label></div>
   <div class="row"><label>எப்போதும் சேர்க்கும் hashtags <input type="text" id="cTags" value="quiz, puzzle, brainteaser, kidslearning" style="min-width:300px"></label></div>
   <div class="row"><button class="pri" id="cSave">சேமி</button><span id="cSt" class="mut"></span></div>
  </div>
@@ -204,6 +205,9 @@ const eOut=t=>t<=0?0:t>=1?1:1-Math.pow(1-t,3),eBack=t=>{t=clamp(t,0,1);const c=1
 const pad2=n=>String(n).padStart(2,'0'),fmtT=s=>`${Math.floor(s/60)}:${pad2(Math.floor(s%60))}`;
 const slug=s=>String(s||'video').normalize('NFKD').replace(/[^\w\s-]/g,'').trim().replace(/\s+/g,'-').slice(0,40)||'video';
 const norm=s=>String(s||'').toLowerCase().replace(/[\s.,!?'"“”‘’]+/g,'');
+const STOP=new Set('the a an of is are was what which who how many much in on to for and or do does can you your this that it its with from at by be has have most'.split(' '));
+const toks=s=>new Set(String(s||'').toLowerCase().replace(/[^a-z0-9 ]+/g,' ').split(/\s+/).filter(w=>w.length>2&&!STOP.has(w))),jac=(a,b)=>{let i=0;a.forEach(x=>{if(b.has(x))i++});return i/Math.max(1,a.size+b.size-i)};
+const bigAns=q=>{if(GAME(q.type)||q.type==='choose'||q.type==='pattern'||q.type==='math')return '';const a=norm(q.ans);return a.length>=3&&!/^\d+$/.test(a)&&!isEmoji(q.ans)?a:''};
 const isEmoji=s=>/\p{Extended_Pictographic}/u.test(s||'')&&!/[a-z0-9஀-௿]/i.test(s||'');
 const isTamil=s=>/[஀-௿]/.test(s||'');
 
@@ -247,7 +251,7 @@ const THEME_IDS=Object.keys(THEMES);
 /* ================= parser ================= */
 function cleanSrc(t){return String(t||'').replace(/^﻿/,'').replace(/\r\n?/g,'\n').split('\n').filter(l=>!/^\s*```/.test(l)).map(l=>l.replace(/\*\*/g,'').replace(/^\s*[-*•]\s+(?=[A-Z]+\s*:)/,'').replace(/^\s*#{1,6}\s*(QUIZ\b)/i,'#$1')).join('\n')}
 function splitOpts(s){s=String(s||'');const parts=s.includes(';')?s.split(';'):s.split(',');return parts.map(x=>x.trim()).filter(Boolean)}
-function parseBatch(txt){const vids=[],errs=[],warns=[];let V=null;
+function parseBatch(txt){const seenA=new Map(),seenQ=new Map();const vids=[],errs=[],warns=[];let V=null;
  cleanSrc(txt).split('\n').forEach((raw,ln)=>{const l=raw.trim();if(!l)return;
   if(/^#QUIZ\b/i.test(l)){V={no:vids.length+1,format:'short',audience:'all',count:0,level:0,qs:[],tags:[],title:'',hook:'',theme:'',caption:'',outro:'',line:ln+1};
    l.split('|').slice(1).forEach(p=>{const i=p.indexOf(':');if(i<0)return;const k=p.slice(0,i).trim().toLowerCase(),v=p.slice(i+1).trim();
@@ -275,16 +279,21 @@ function parseBatch(txt){const vids=[],errs=[],warns=[];let V=null;
    else if(q.type==='spot'){if(!isEmoji(q.emoji)||!isEmoji(q.opts[0]||''))errs.push(`${qa}: spot-க்கு இரண்டு emoji தேவை: | 🐱 | text | 😺 | 😺 |`);else if(q.emoji===q.opts[0])errs.push(`${qa}: spot-இல் இரண்டு emoji-யும் ஒன்றே`);q.opts=[q.opts[0]||''];q.ans=q.opts[0];q.ai=-1}
    else if(!q.ans)errs.push(`${qa}: பதில் இல்லை`);
    else if(q.opts.length){if((q.opts.length<2||q.opts.length>4)&&!GAME(q.type))warns.push(`${qa}: தெரிவுகள் 2-4 இருக்க வேண்டும் (${q.opts.length})`);q.ai=q.opts.findIndex(o=>norm(o)===norm(q.ans));if(q.ai<0)errs.push(`${qa}: பதில் "${q.ans}" தெரிவுகளில் இல்லை (${q.opts.join(' / ')})`)}else q.ai=-1;
-   if(ST.hist.includes(qKey(q)))warns.push(`${qa}: இந்தக் கேள்வி முந்தைய batch-இல் ஏற்கனவே வந்தது`)})});
+   if(!ST.cfg.tamil&&(isTamil(q.text)||isTamil(q.ta)||q.opts.some(isTamil)||isTamil(q.explain)||q.type==='tamil'))errs.push(`${qa}: தமிழ் சொல் உள்ளது — English மட்டும் (⚙ அமைப்பில் அனுமதிக்கலாம்)`);
+   if(ST.hist.includes(qKey(q)))errs.push(`${qa}: இந்தக் கேள்வி முந்தைய batch-இல் ஏற்கனவே வந்தது — புதிய கேள்வி தேவை`);
+   else{const tk=toks(q.text),sim=!GAME(q.type)&&tk.size>=4&&(ST.histTok||[]).find(o=>jac(tk,o.k)>=0.6);if(sim)errs.push(`${qa}: இது முன்பு கேட்ட கேள்விக்கு மிகவும் ஒத்தது ("${sim.t.slice(0,60)}…") — புதிய கேள்வி தேவை`)}
+   const an=bigAns(q);if(an){if((ST.histA||new Set()).has(an))errs.push(`${qa}: விடை "${q.ans}" முந்தைய batch-இல் ஏற்கனவே விடையாக வந்தது — வேறு விடையுள்ள கேள்வி தேவை`);
+    else if(seenA.has(an))errs.push(`${qa}: விடை "${q.ans}" இந்த batch-இல் ${seenA.get(an)}-இலும் வருகிறது — ஒரே விடை இரண்டு முறை வேண்டாம்`);else seenA.set(an,at)}
+   const k2=qKey(q);if(seenQ.has(k2))errs.push(`${qa}: இதே கேள்வி இந்த batch-இல் ${seenQ.get(k2)}-இலும் உள்ளது`);else seenQ.set(k2,at)})});
  vids.sort((a,b)=>a.no-b.no);return{vids,errs,warns}}
 
 /* ================= spoken lines ================= */
 const tileMode=q=>/(^|\s)_(\s|$)/.test(q.text)&&q.text.split(/\s+/).length<=14&&q.text.split(/\s+/).every(w=>w.length<=3);
 function qSay(q,i,V){if(q.type==='shell'&&!q.say)return(V.format==='long'?`Question ${i+1}. `:'')+(q.text||'Follow the ball!')+' Keep your eyes on it!';let s=q.say||(tileMode(q)?(q.type==='pattern'?'What comes next?':'Which letter is missing?'):q.text.replace(/_+/g,'blank'));
  if(V.format==='long')s=`Question ${i+1}. `+s;if(q.ta&&!q.say)s+=' '+q.ta;return s}
-function aSay(q){if(q.type==='memory')return("Here's the missing one! "+(q.explain||'')).trim();if(q.type==='path')return((isEmoji(q.ans)?'This one makes it! ':`Path ${q.ans} makes it! `)+(q.explain||'')).trim();if(q.type==='choose')return("There's no wrong answer! Comment your pick below. "+(q.explain||'')).trim();if(q.type==='shell')return(`It's under cup ${q.ans}! `+(q.explain||'')).trim();if(q.type==='spot')return('There it is! '+(q.explain||'')).trim();const a=isEmoji(q.ans)?"Here's the answer!":`The answer is ${q.ans}!`;return(a+' '+(q.explain||'')).trim()}
+function aSay(q,old){if(q.type==='memory')return("Here's the missing one! "+(q.explain||'')).trim();if(q.type==='path')return((isEmoji(q.ans)?'This one makes it! ':`Path ${q.ans} makes it! `)+(q.explain||'')).trim();if(q.type==='choose')return("There's no wrong answer! Comment your pick below. "+(q.explain||'')).trim();if(q.type==='shell')return(`It's under cup ${q.ans}! `+(q.explain||'')).trim();if(q.type==='spot')return('There it is! '+(q.explain||'')).trim();const a=isEmoji(q.ans)?"Here's the answer!":`The answer is ${q.ans}!`,P=['If you got it, you are a genius!','Got it right? You are a genius!','Did you say that? Big brain!','If you knew that, you are super smart!'];return(a+' '+(old?'':P[hashStr(q.text)%P.length]+' ')+(q.explain||'')).trim()}
 function outroText(V){return V.outro||(V.audience==='kids'?'Great job! Missed one? Watch again and try! New puzzle tomorrow!':'How many did you get? Missed one? Watch again and beat your score! Comment your score below!')}
-function vLines(V){const L=[{key:'hook',text:V.hook||V.title}];V.qs.forEach((q,i)=>{L.push({key:'q'+i,text:qSay(q,i,V)});L.push({key:'a'+i,text:aSay(q)})});L.push({key:'outro',text:outroText(V)});return L}
+function vLines(V){const L=[{key:'hook',text:V.hook||V.title}];V.qs.forEach((q,i)=>{L.push({key:'q'+i,text:qSay(q,i,V)});L.push({key:'a'+i,text:aSay(q),old:aSay(q,1)})});L.push({key:'outro',text:outroText(V)});return L}
 const est=t=>{const s=String(t||'');const w=s.split(/\s+/).filter(Boolean).length;return 0.4+w/(isTamil(s)?1.9:2.6)};
 
 /* ================= timeline ================= */
@@ -328,7 +337,7 @@ function cup(c,x,y,w,col,u){const h=w*1.05;c.save();c.translate(x,y);c.fillStyle
  c.fillStyle=g;c.beginPath();c.moveTo(-w*0.5,0);c.lineTo(-w*0.34,-h);c.lineTo(w*0.34,-h);c.lineTo(w*0.5,0);c.closePath();c.fill();c.lineWidth=5*u;c.strokeStyle='rgba(0,0,0,0.25)';c.stroke();
  c.fillStyle=col;rr(c,-w*0.56,-w*0.08,w*1.12,w*0.16,w*0.06);c.fill();c.stroke();c.fillStyle='rgba(255,255,255,0.35)';rr(c,-w*0.22,-h*0.92,w*0.1,h*0.75,w*0.05);c.fill();c.restore()}
 function drawShell(c,L,V,q,qi,stg,lt,seg,TL){const u=L.u,A=gameArea(L),S=stg==='shuf'?seg.S:(TL.segs.find(s=>s.kind==='shuf'&&s.qi===qi)||{}).S||shellPlan(V,q,qi),w=Math.min(A.w/3*0.62,230*u),gy=A.y+A.h*0.62,sx=i=>A.x+A.w*(i+0.5)/3;
- const cols=['#ef4444','#3b82f6','#22c55e'];let st;
+ const cols=['#ef4444','#ef4444','#ef4444'];let st;
  if(stg==='q'){const lift=clamp((seg.dur-0.9-lt)/0.5,0,1)*eBack(clamp(lt/0.5,0,1));st={pos:[0,1,2],hop:[0,0,0],lift:[0,1,2].map(c2=>c2===S.ball?lift:lift*0.25)}}
  else if(stg==='shuf'){const s2=shellState(S,lt);st={pos:s2.pos,hop:s2.hop,lift:[0,0,0]}}
  else{const s2=shellState(S,1e9);const k=stg==='ans'?eBack(clamp(lt/0.45,0,1)):0;st={pos:s2.pos,hop:[0,0,0],lift:[0,1,2].map(c2=>s2.slot[c2]===q.ai?k:0)}}
@@ -510,7 +519,7 @@ function drawFrame(V,TL,t){const W=cv.width,H=cv.height,c=cx,L=LAY(W,H),u=L.u,se
    const exT=q.type==='choose'?'💬 '+(q.explain?q.explain+' — ':'')+'No wrong answer! Comment your pick 👇':q.explain?'💡 '+q.explain:'';
    if(exT&&lt>0.5){const k=eOut(clamp((lt-0.5)/0.35,0,1)),[ex,ey,ew,eh]=L.ex;c.save();c.globalAlpha=k;c.translate(0,(1-k)*60*u);card(c,ex-ew/2,ey-eh/2,ew,eh,u,q.type==='choose'?'#0f766e':'#1e1b4b');
     drawText(c,exT,ex,ey,ew-50*u,eh-30*u,46*u,'#fff',700,{min:22*u});c.restore()}
-   if(q.type!=='choose')confetti(c,W,H,lt,seed+qi,u)}
+   if(q.type!=='choose'){confetti(c,W,H,lt,seed+qi,u);if(lt>0.35&&lt<2.6){const k=eBack(clamp((lt-0.35)/0.35,0,1)),txt=['🧠 GENIUS!','🌟 BIG BRAIN!','🏆 SUPER SMART!'][hashStr(q.text)%3];c.save();c.globalAlpha=clamp((2.6-lt)/0.3,0,1);c.font=`900 ${52*u}px ${F_EN.replace('sans-serif','')}${F_EMO}`;const w=c.measureText(txt).width+56*u;c.translate(W-w/2-50*u,L.v?L.dots[1]+150*u:L.dots[1]+120*u);c.rotate(0.1);c.scale(k,k);c.fillStyle='#facc15';rr(c,-w/2,-44*u,w,88*u,24*u);c.fill();c.lineWidth=6*u;c.strokeStyle='#1e1b4b';c.stroke();c.fillStyle='#1e1b4b';c.textAlign='center';c.textBaseline='middle';c.fillText(txt,0,4*u);c.restore()}}}
   owl(c,L.masc[0],L.masc[1],L.masc[2],t,talk,mood(stg,lt,seg.dur,q),acc);mascotSay(c,L,V,q,qi,stg,lt,seg.dur,seed)}
  else if(!loopTail){const a=eBack(clamp(lt/0.5,0,1)),kids=V.audience==='kids';c.save();c.translate(L.cxm,L.hookY-(L.v?120*u:60*u));c.scale(a,a);const w=L.hookW,hh=L.v?360*u:260*u;card(c,-w/2,-hh/2,w,hh,u,'#fff');
   drawText(c,kids?'⭐ Great job! ⭐':'🏆 How many did you get?',0,-hh*0.18,w-80*u,hh*0.4,84*u,'#1e1b4b',800);
@@ -561,7 +570,9 @@ function scheduleAudio(V,TL,from,base){const vo=VO[vid(V)]||{},useV=ST.mode==='v
 /* ================= player ================= */
 const PL={on:false,V:null,TL:null,base:0,t:0,end:0,onEnd:null};
 const TW=new Worker(URL.createObjectURL(new Blob(['let iv=null;onmessage=e=>{clearInterval(iv);if(e.data>0)iv=setInterval(()=>postMessage(1),e.data)}'],{type:'text/javascript'})));
-TW.onmessage=()=>{if(!PL.on)return;PL.t=AU.ctx.currentTime-PL.base;if(PL.t>=PL.end){PL.t=PL.end;drawFrame(PL.V,PL.TL,Math.min(PL.t,PL.TL.dur-0.001));stopPlay(true);return}drawFrame(PL.V,PL.TL,PL.t);uiTime()};
+TW.onmessage=()=>{if(!PL.on)return;PL.t=AU.ctx.currentTime-PL.base;if(PL.t>=PL.end){PL.t=PL.end;drawFrame(PL.V,PL.TL,Math.min(PL.t,PL.TL.dur-0.001));grab();stopPlay(true);return}drawFrame(PL.V,PL.TL,PL.t);grab();uiTime()};
+/* while recording, push every drawn frame into the video ourselves: Chrome drops canvas frames when the window is hidden or covered */
+const REC={track:null,n:0};function grab(){if(REC.track&&REC.track.requestFrame){REC.track.requestFrame();REC.n++}}
 function startPlay(V,from,to,onEnd){audioInit();AU.ctx.resume();stopPlay(false);const TL=buildTL(V);PL.V=V;PL.TL=TL;PL.end=to==null?TL.dur:to;PL.onEnd=onEnd||null;PL.base=AU.ctx.currentTime+0.12;scheduleAudio(V,TL,from,PL.base-from);PL.base-=from;PL.on=true;TW.postMessage(33)}
 function stopPlay(ended){const was=PL.on;PL.on=false;TW.postMessage(0);audioStopAll();if(was&&PL.onEnd){const f=PL.onEnd;PL.onEnd=null;f(ended)}}
 function uiTime(){if(!PL.TL)return;$('#pvT').textContent=`${fmtT(PL.t)} / ${fmtT(PL.TL.dur)}`;$('#pvSeek').value=Math.round(PL.t/PL.TL.dur*1000)}
@@ -569,12 +580,14 @@ function uiTime(){if(!PL.TL)return;$('#pvT').textContent=`${fmtT(PL.t)} / ${fmtT
 /* ================= voice chunks ================= */
 const PAUSE='<long pause>',MAXC=100;
 const STYLE='Read as a cheerful, warm quiz-show host for a family YouTube channel. Bright, friendly, clear and not too fast, like talking to curious children and their parents. Smile in your voice. When a line says "The answer is", sound happy and excited. Read any Tamil words naturally in Tamil. Pause for about two seconds at every <long pause> and never read the words "long pause".';
-function allLines(){const out=[];ST.V.forEach(V=>vLines(V).forEach(l=>out.push({V,key:l.key,text:l.text})));return out}
-function chunks(){const out=[];let cur=[],t=0;allLines().forEach(l=>{const e=est(l.text);if(cur.length&&(t+e>MAXC||cur[0].V!==l.V&&t+e>MAXC*0.8)){out.push(cur);cur=[];t=0}cur.push(l);t+=e});if(cur.length)out.push(cur);return out}
+function allLines(){const out=[];ST.V.forEach(V=>vLines(V).forEach(l=>out.push({V,key:l.key,text:l.text,old:l.old})));return out}
+function chunks(){const out=[];let cur=[],t=0;allLines().forEach(l=>{const e=est(l.text);if(cur.length&&(cur[0].V!==l.V||t+e>MAXC)){out.push(cur);cur=[];t=0}/* one video per audio part: a mistake can never move a line into another video */cur.push(l);t+=e});if(cur.length)out.push(cur);return out}
 const vkey=(l)=>`vo:${ST.batch}:${vid(l.V)}:${l.key}:${hashStr(l.text)}`;
 const hasV=l=>!!(VO[vid(l.V)]&&VO[vid(l.V)][l.key]&&VO[vid(l.V)][l.key].h===hashStr(l.text));
-async function loadVoices(){for(const k in VO)delete VO[k];const keys=await kkeys();const want=new Set(allLines().map(vkey));
- for(const k of keys){if(typeof k!=='string'||!want.has(k))continue;const v=await kget(k);if(!v)continue;const [, , vd,key,hh]=k.split(':');const b=toBuf(v.s,v.r);(VO[vd]=VO[vd]||{})[key]={buf:b,env:envOf(b),dur:b.duration,h:+hh}}}
+async function loadVoices(){for(const k in VO)delete VO[k];const keys=await kkeys(),AL=allLines(),want=new Set(AL.map(vkey)),legacy=new Map();
+ AL.forEach(l=>{if(l.old&&l.old!==l.text)legacy.set(vkey({...l,text:l.old}),l)});/* voices recorded before the "you are a genius" line was added still count */
+ for(const k of keys){if(typeof k!=='string'||!want.has(k))continue;const v=await kget(k);if(!v)continue;const [, , vd,key,hh]=k.split(':');const b=toBuf(v.s,v.r);(VO[vd]=VO[vd]||{})[key]={buf:b,env:envOf(b),dur:b.duration,h:+hh}}
+ for(const [k,l] of legacy){const vd=vid(l.V);if(VO[vd]&&VO[vd][l.key])continue;if(!keys.includes(k))continue;const v=await kget(k);if(!v)continue;const b=toBuf(v.s,v.r);(VO[vd]=VO[vd]||{})[l.key]={buf:b,env:envOf(b),dur:b.duration,h:hashStr(l.text)}}}
 async function decodeAudio(ab){audioInit();const b=await AU.ctx.decodeAudioData(ab.slice(0)),n=b.length,ch=b.numberOfChannels,out=new Float32Array(n);for(let c=0;c<ch;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++)out[i]+=d[i]/ch}return{samples:out,rate:b.sampleRate}}
 function splitSamples(x,rate,nLines,ests){const FR=0.02,MING=0.3,PAD=0.08,fl=Math.max(1,Math.floor(rate*FR)),nf=Math.floor(x.length/fl),rms=new Float32Array(nf),need=nLines-1;
  for(let f=0;f<nf;f++){let a=0;for(let i=f*fl,e=i+fl;i<e;i++)a+=x[i]*x[i];rms[f]=Math.sqrt(a/fl)}
@@ -605,6 +618,11 @@ function splitSamples(x,rate,nLines,ests){const FR=0.02,MING=0.3,PAD=0.08,fl=Mat
 async function importChunk(ls,file,i){const st=$('#cst'+i);st.className='mut';st.textContent='பிரிக்கிறது…';
  try{const {samples,rate}=await decodeAudio(await file.arrayBuffer()),{segs,info}=splitSamples(samples,rate,ls.length,ls.map(l=>est(l.text)));
   if(!segs){st.className='t-bad';st.textContent=`${ls.length} வரிகளுக்கு ${info.need} இடைவெளி தேவை, ${info.found} மட்டுமே கிடைத்தது. AI Studio-வில் மீண்டும் Run செய்யுங்கள் (ஒரு வரி விடுபட்டிருக்கலாம்).`;return}
+  {const part=vid(ls[0].V)+':'+ls[0].key,sig=(file.name||'')+'|'+file.size,used=(await kget('vsig:'+ST.batch))||{};
+   if(used[sig]&&used[sig]!==part&&!confirm(`"${file.name}" — இந்த audio file ஏற்கனவே வேறு ஒரு பகுதிக்கு (வீடியோ ${parseInt(used[sig].slice(1))}) ஏற்றப்பட்டது.\nதவறான file-ஆக இருக்கலாம். இருந்தாலும் இங்கே ஏற்றவா?`)){st.className='t-bad';st.textContent='ஏற்றவில்லை — சரியான file-ஐத் தேர்வு செய்யுங்கள்.';return}
+   const got=segs.reduce((p,x)=>p+x.length/rate,0),exp=ls.reduce((p,l)=>p+est(l.text),0),r=got/exp;
+   if((r<0.55||r>1.8)&&!confirm(`இந்த audio-வின் நீளம் (${got.toFixed(0)} வி) இந்தப் பகுதியின் வரிகளுக்கு (~${exp.toFixed(0)} வி) பொருந்தவில்லை — வேறு பகுதியின் file-ஆக இருக்கலாம்.\nஇருந்தாலும் ஏற்றவா?`)){st.className='t-bad';st.textContent='ஏற்றவில்லை — இந்தப் பகுதியின் Text copy-க்கு உரிய audio-வா என்று பாருங்கள்.';return}
+   used[sig]=part;await kset('vsig:'+ST.batch,used)}
   for(let j=0;j<ls.length;j++){const l=ls[j];await kset(vkey(l),{s:segs[j],r:rate});const b=toBuf(segs[j],rate);(VO[vid(l.V)]=VO[vid(l.V)]||{})[l.key]={buf:b,env:envOf(b),dur:b.duration,h:hashStr(l.text)}}
   const tooShort=ls.filter(l=>odd(l)).length;
   renderChunks();renderList_();const s2=$('#cst'+i);if(s2){s2.className=tooShort?'t-warn':'t-ok';s2.textContent=tooShort?`✓ சேமிக்கப்பட்டது, ஆனால் ${tooShort} வரியைக் கேட்டுச் சரிபாருங்கள் (கீழே ⚠).`:`✓ ${ls.length} வரிகள் பிரிக்கப்பட்டன`}}
@@ -630,11 +648,120 @@ function renderChunks(){const box=$('#chunks');box.textContent='';if(!ST.V.lengt
 function mimePick(){return['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1,mp4a','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m))||''}
 let RQ={busy:false,cancel:false};
 async function fontsReady(){try{await Promise.all([document.fonts.load('800 60px "Baloo 2"'),document.fonts.load('700 40px "Baloo Thambi 2"','அ'),document.fonts.load(`60px ${F_EMO}`,'🍎')]);await document.fonts.ready}catch(e){}}
+/* ===== VEX: smooth offline video export (WebCodecs H.264 + AAC/Opus, own MP4 muxer) =====
+   Every frame is drawn and encoded one by one with an exact timestamp, so the video never
+   stutters even when the phone or laptop is slow; the sound is mixed offline, so it never crackles. */
+const VEX=(()=>{
+const u32=n=>[n>>>24&255,n>>>16&255,n>>>8&255,n&255],u16=n=>[n>>8&255,n&255],s4=s=>[...s].map(c=>c.charCodeAt(0));
+function cat(a){let n=0;for(const x of a)n+=x.length;const o=new Uint8Array(n);let p=0;for(const x of a){o.set(x,p);p+=x.length}return o}
+const B=a=>a instanceof Uint8Array?a:new Uint8Array(a);
+function box(t,...k){const b=cat(k.map(B));return cat([new Uint8Array(u32(b.length+8)),new Uint8Array(s4(t)),b])}
+const full=(t,v,f,...k)=>box(t,[v,f>>16&255,f>>8&255,f&255],...k);
+const MAT=[0x00010000,0,0,0,0x00010000,0,0,0,0x40000000].flatMap(u32);
+function stts(d){const e=[];for(const x of d){const l=e[e.length-1];if(l&&l[1]===x)l[0]++;else e.push([1,x])}return full('stts',0,0,u32(e.length),e.flatMap(([c,x])=>[...u32(c),...u32(x)]))}
+function desc(tag,body){return[tag,body.length,...body]}
+function sampleEntry(T){
+ if(T.kind==='video'){const avcC=box(T.codec.startsWith('avc')?'avcC':'vpcC',T.description);
+  return box(T.codec.startsWith('avc')?'avc1':'vp09',[0,0,0,0,0,0,...u16(1),...u16(0),...u16(0),...Array(12).fill(0),...u16(T.w),...u16(T.h),...u32(0x00480000),...u32(0x00480000),...u32(0),...u16(1),...Array(32).fill(0),...u16(0x18),...u16(0xffff)],avcC)}
+ const head=[0,0,0,0,0,0,...u16(1),...Array(8).fill(0),...u16(T.ch),...u16(16),...u16(0),...u16(0),...u32(T.rate*65536>>>0)];
+ if(T.codec==='opus'){const pre=T.preSkip||312;return box('Opus',head,box('dOps',[0,T.ch,...u16(pre),...u32(T.rate),...u16(0),0]))}
+ const asc=[...T.description],dsi=desc(5,asc),dcd=desc(4,[0x40,0x15,0,0,0,...u32(T.bitrate||160000),...u32(T.bitrate||160000),...dsi]),es=desc(3,[0,1,0,...dcd,...desc(6,[2])]);
+ return box('mp4a',head,full('esds',0,0,es))}
+function trak(T,id,offs){const n=T.samples.length,scale=T.scale,durT=T.samples.reduce((p,s)=>p+s.d,0),ms=Math.round(durT/scale*1000),vid=T.kind==='video';
+ const tk=full('tkhd',0,3,u32(0),u32(0),u32(id),u32(0),u32(ms),Array(8).fill(0),u16(0),u16(0),u16(vid?0:0x0100),u16(0),MAT,u32(vid?T.w*65536:0),u32(vid?T.h*65536:0));
+ const kids=[full('stsd',0,0,u32(1),sampleEntry(T)),stts(T.samples.map(s=>s.d))];
+ if(vid&&T.samples.some(s=>s.c)){const e=[];for(const s of T.samples){const l=e[e.length-1];if(l&&l[1]===s.c)l[0]++;else e.push([1,s.c])}kids.push(full('ctts',0,0,u32(e.length),e.flatMap(([c,x])=>[...u32(c),...u32(x)])))}
+ if(vid){const k=[];T.samples.forEach((s,i)=>s.k&&k.push(i+1));kids.push(full('stss',0,0,u32(k.length),k.flatMap(u32)))}
+ const big=offs.some(x=>x>0xffffffff);kids.push(full('stsc',0,0,u32(1),u32(1),u32(1),u32(1)),full('stsz',0,0,u32(0),u32(n),T.samples.flatMap(s=>u32(s.size!=null?s.size:s.data.length))),big?full('co64',0,0,u32(n),offs.flatMap(x=>[...u32(Math.floor(x/4294967296)),...u32(x>>>0)])):full('stco',0,0,u32(n),offs.flatMap(u32)));
+ const minf=box('minf',vid?full('vmhd',0,1,Array(8).fill(0)):full('smhd',0,0,[0,0,0,0]),box('dinf',full('dref',0,0,u32(1),full('url ',0,1))),box('stbl',...kids));
+ const mdia=box('mdia',full('mdhd',0,0,u32(0),u32(0),u32(scale),u32(durT),u16(0x55c4),u16(0)),full('hdlr',0,0,u32(0),s4(vid?'vide':'soun'),Array(12).fill(0),s4(vid?'VideoHandler':'SoundHandler'),[0]),minf);
+ const parts=[tk];if(T.shift){parts.push(box('edts',full('elst',0,0,u32(1),u32(ms),u32(T.shift),u16(1),u16(0))))}parts.push(mdia);return{box:box('trak',...parts),ms}}
+function moovBox(tracks,offs){const tr=tracks.map((T,i)=>trak(T,i+1,offs[i])),ms=Math.max(...tr.map(x=>x.ms));
+ return box('moov',full('mvhd',0,0,u32(0),u32(0),u32(1000),u32(ms),u32(0x00010000),u16(0x0100),Array(10).fill(0),MAT,Array(24).fill(0),u32(tracks.length+1)),...tr.map(x=>x.box))}
+/* tracks: [{kind,codec,description,w,h|rate,ch,scale,samples:[{data,d,k,c,t}]}] -> Blob */
+function mux(tracks){const ftyp=box('ftyp',s4('isom'),u32(512),s4('isomiso2avc1mp41'));
+ const order=[];tracks.forEach((T,ti)=>T.samples.forEach((s,i)=>order.push([s.t/T.scale,ti,i])));order.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+ const build=base=>{let p=base;const offs=tracks.map(()=>[]);for(const[,ti,i]of order){offs[ti][i]=p;p+=tracks[ti].samples[i].data.length}return moovBox(tracks,offs)};
+ let total=0;for(const T of tracks)for(const s of T.samples)total+=s.data.length;
+ const m0=build(0),head=ftyp.length+m0.length+8,moov=build(head);
+ const big=total+8>0xffffffff;if(big)throw new Error('video too large');
+ return new Blob([ftyp,moov,new Uint8Array([...u32(total+8),...s4('mdat')]),...order.map(([,ti,i])=>tracks[ti].samples[i].data)],{type:'video/mp4'})}
+
+const VC=['avc1.640028','avc1.4d0028','avc1.42e028','avc1.640033','avc1.4d0033'];
+async function pickVideo(w,h,fps,bps){if(typeof VideoEncoder==='undefined')return null;
+ for(const codec of VC)for(const hw of['prefer-hardware','no-preference']){const c={codec,width:w,height:h,bitrate:bps,framerate:fps,bitrateMode:'variable',latencyMode:'quality',hardwareAcceleration:hw,avc:{format:'avc'}};
+  try{const r=await VideoEncoder.isConfigSupported(c);if(r.supported)return r.config||c}catch(e){}}return null}
+async function pickAudio(rate,ch){if(typeof AudioEncoder==='undefined')return null;
+ for(const codec of['mp4a.40.2','opus']){const c={codec,sampleRate:rate,numberOfChannels:ch,bitrate:160000};try{const r=await AudioEncoder.isConfigSupported(c);if(r.supported)return c}catch(e){}}return null}
+const ok=()=>typeof VideoEncoder!=='undefined'&&typeof AudioEncoder!=='undefined'&&typeof VideoFrame!=='undefined';
+async function supported(w,h){if(!ok())return false;return!!((await pickVideo(w,h,30,8e6))&&(await pickAudio(48000,2)))}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+async function encAudio(ab){const rate=ab.sampleRate,acfg=await pickAudio(rate,2);if(!acfg)throw new Error('AudioEncoder இல்லை');
+ const A={kind:'audio',codec:acfg.codec==='opus'?'opus':'aac',rate,ch:2,scale:rate,bitrate:acfg.bitrate,samples:[],description:null};let err=null;
+ const u8=x=>new Uint8Array(x instanceof ArrayBuffer?x:x.buffer.slice(x.byteOffset,x.byteOffset+x.byteLength));
+ const ae=new AudioEncoder({output:(ch,md)=>{if(md&&md.decoderConfig&&md.decoderConfig.description&&!A.description)A.description=u8(md.decoderConfig.description);
+   const d=new Uint8Array(ch.byteLength);ch.copyTo(d);A.samples.push({data:d,dur:ch.duration})},error:e=>err=e});
+ ae.configure(acfg);const L=ab.getChannelData(0),R=ab.numberOfChannels>1?ab.getChannelData(1):L,F=4096;
+ for(let i=0;i<ab.length;i+=F){const n=Math.min(F,ab.length-i),buf=new Float32Array(n*2);buf.set(L.subarray(i,i+n),0);buf.set(R.subarray(i,i+n),n);
+  const ad=new AudioData({format:'f32-planar',sampleRate:rate,numberOfFrames:n,numberOfChannels:2,timestamp:Math.round(i/rate*1e6),data:buf});ae.encode(ad);ad.close();if(ae.encodeQueueSize>20)await wait(0);if(err)throw err}
+ await ae.flush();ae.close();if(err)throw err;
+ if(A.codec==='aac'&&!A.description){const fi=[96000,88200,64000,48000,44100,32000,24000,22050,16000,12000,11025,8000].indexOf(rate);A.description=new Uint8Array([(2<<3)|(fi>>1),((fi&1)<<7)|(2<<3)])}
+ if(A.codec==='opus'&&A.description&&A.description.length>=12)A.preSkip=A.description[10]|(A.description[11]<<8);
+ let t=0;for(const s of A.samples){const d=s.dur?Math.round(s.dur*rate/1e6):(A.codec==='aac'?1024:960);s.d=d||1024;s.t=t;t+=s.d}return A}
+/* a video being made frame by frame. sink (optional) = {write(Uint8Array|Blob), seekWrite(pos,Uint8Array)}: then the file is written to disk
+   while it is made (moov at the end), so long videos do not fill the memory. Without a sink finish() returns a Blob. */
+async function session(o){const fps=o.fps||30,vcfg=await pickVideo(o.w,o.h,fps,o.vbps||8e6);if(!vcfg)throw new Error('VideoEncoder இல்லை');
+ const V={kind:'video',codec:vcfg.codec,w:o.w,h:o.h,scale:fps*1000,samples:[],description:null},sink=o.sink||null;let verr=null,n=0,pos=0;
+ const put=d=>{sink.write(d);pos+=d.length};
+ if(sink){put(box('ftyp',s4('isom'),u32(512),s4('isomiso2avc1mp41')));V.mdat=pos;put(new Uint8Array([0,0,0,1,...s4('mdat'),0,0,0,0,0,0,0,0]))}
+ const ve=new VideoEncoder({output:(ch,md)=>{if(md&&md.decoderConfig&&md.decoderConfig.description&&!V.description){const x=md.decoderConfig.description;V.description=new Uint8Array(x instanceof ArrayBuffer?x:x.buffer.slice(x.byteOffset,x.byteOffset+x.byteLength))}
+   const d=new Uint8Array(ch.byteLength);ch.copyTo(d);if(sink){V.samples.push({size:d.length,off:pos,pts:ch.timestamp,k:ch.type==='key'});put(d)}else V.samples.push({data:d,pts:ch.timestamp,k:ch.type==='key'})},error:e=>verr=e});
+ ve.configure(vcfg);
+ const S={get frames(){return n},
+  async add(cv){if(verr)throw verr;const vf=new VideoFrame(cv,{timestamp:Math.round(n*1e6/fps),duration:Math.round(1e6/fps)});ve.encode(vf,{keyFrame:n%(fps*2)===0});vf.close();n++;while(ve.encodeQueueSize>3)await wait(2)},
+  abort(){try{ve.close()}catch(e){}},
+  async finish(audio){await ve.flush();ve.close();if(verr)throw verr;if(!V.description)throw new Error('H.264 விவரம் கிடைக்கவில்லை');
+   /* decode order = output order; durations constant; composition offsets if the encoder reordered frames */
+   const fd=1000,ptsT=V.samples.map(s=>Math.round(s.pts*fps/1e6)*fd);let shift=0;V.samples.forEach((s,i)=>{shift=Math.max(shift,i*fd-ptsT[i])});
+   V.samples.forEach((s,i)=>{s.d=fd;s.t=i*fd;s.c=ptsT[i]+shift-i*fd});if(shift)V.shift=shift;
+   const A=audio?(audio.kind?audio:await encAudio(audio)):null,tracks=A?[V,A]:[V];
+   if(!sink)return mux(tracks);
+   if(A)for(const s of A.samples){s.size=s.data.length;s.off=pos;put(s.data);s.data=null}
+   const mdatLen=pos-V.mdat,moov=moovBox(tracks,tracks.map(T=>T.samples.map(x=>x.off)));put(moov);
+   const L=[0,0,0,0,...u32(mdatLen)];if(mdatLen>0xffffffff){const hi=Math.floor(mdatLen/4294967296);L.splice(0,4,...u32(hi))}
+   await sink.seekWrite(V.mdat+8,new Uint8Array(L));return{bytes:pos}}};
+ return S}
+/* opts: {w,h,fps,dur|parts,draw:t=>canvas, audio:AudioBuffer|null, vbps, onProg(frac,label,part), cancelled:()=>bool} */
+async function encode(o){const fps=o.fps||30;
+ const audio=o.audioTrack||(o.audio?await encAudio(o.audio):null);
+ const S=await session({w:o.w,h:o.h,fps,vbps:o.vbps});const t0=performance.now();
+ /* parts: several pieces one after another (e.g. a full surah); each may need an async prepare() */
+ const parts=o.parts||[{dur:o.dur,draw:o.draw}];let acc=0;const starts=parts.map(p=>{const f=Math.round(acc*fps);acc+=p.dur;return f});const NN=Math.max(1,Math.round(acc*fps));let pi=-1;
+ for(let i=0;i<NN;i++){if(o.cancelled&&o.cancelled()){S.abort();throw new Error('நிறுத்தப்பட்டது')}
+  while(pi+1<parts.length&&i>=starts[pi+1]){pi++;if(parts[pi].prepare)await parts[pi].prepare()}
+  await S.add(parts[pi].draw((i-starts[pi])/fps));
+  if(i%10===0){const el=(performance.now()-t0)/1000,left=i?el/i*(NN-i):0;o.onProg&&o.onProg(i/NN,`${Math.round(i/NN*100)}% · ${Math.ceil(left)} வினாடி மீதம்`,pi);await wait(0)}}
+ o.onProg&&o.onProg(1,'MP4 சேர்க்கிறது…');await wait(0);return S.finish(audio)}
+
+/* small offline mixer helper: schedule(ctx,out) adds the sounds; returns an AudioBuffer at 48 kHz stereo */
+async function mix(dur,schedule,lead){lead=lead||0;const L=Math.round(lead*48000),N=Math.max(1,Math.ceil(dur*48000)),C=new OfflineAudioContext(2,N+L,48000),out=C.createGain();out.connect(C.destination);await schedule(C,out,lead);const r=await C.startRendering();if(!L)return r;
+ const o=new AudioBuffer({length:N,numberOfChannels:2,sampleRate:48000});for(let c=0;c<2;c++)o.getChannelData(c).set(r.getChannelData(c).subarray(L,L+N));return o}
+function concat(bufs){const n=bufs.reduce((p,b)=>p+b.length,0),o=new AudioBuffer({length:Math.max(1,n),numberOfChannels:2,sampleRate:48000});let p=0;
+ for(const b of bufs){for(let c=0;c<2;c++)o.getChannelData(c).set(b.getChannelData(Math.min(c,b.numberOfChannels-1)),p);p+=b.length}return o}
+return{ok,supported,encode,session,encAudio,mix,mux,concat}})();
+
+/* smooth export: every frame drawn and encoded one by one, sound mixed offline (no stutter, no crackle) */
+async function recordSmooth(V,q){audioInit();setStage(V.format,q);const TL=buildTL(V);if(!(await VEX.supported(cv.width,cv.height)))return null;
+ const audio=await VEX.mix(TL.dur,(C,out)=>{const sv=[AU.ctx,AU.master,AU.live];AU.ctx=C;AU.master=out;AU.live=[];try{scheduleAudio(V,TL,0,0)}finally{[AU.ctx,AU.master,AU.live]=sv}});
+ const blob=await VEX.encode({w:cv.width,h:cv.height,fps:30,dur:TL.dur,audio,vbps:q>=1?10e6:6e6,draw:t=>{drawFrame(V,TL,Math.min(t,TL.dur-0.001));return cv},
+  onProg:(f,l)=>{$('#rSt').textContent=`வீடியோ ${V.no}: ${l}`},cancelled:()=>RQ.cancel});
+ return{blob,ext:'mp4',dur:TL.dur,fps:30}}
 function recordVideo(V,q){return new Promise((res,rej)=>{audioInit();AU.ctx.resume();setStage(V.format,q);const TL=buildTL(V);drawFrame(V,TL,0);
- const mime=mimePick(),tracks=[...cv.captureStream(30).getVideoTracks(),...AU.dest.stream.getAudioTracks()],parts=[];
+ const mime=mimePick(),vs=cv.captureStream(0),vt=vs.getVideoTracks()[0],tracks=[vt,...AU.dest.stream.getAudioTracks()],parts=[];REC.track=vt.requestFrame?vt:null;REC.n=0;if(!REC.track){vt.stop();tracks[0]=cv.captureStream(30).getVideoTracks()[0]}
  const rec=new MediaRecorder(new MediaStream(tracks),Object.assign({videoBitsPerSecond:q>=1?9e6:5e6,audioBitsPerSecond:160000},mime?{mimeType:mime}:{}));
  rec.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};
- rec.onstop=()=>{const ext=(mime||'video/webm').includes('mp4')?'mp4':'webm';res({blob:new Blob(parts,{type:mime||'video/webm'}),ext,dur:TL.dur})};
+ rec.onstop=()=>{const fps=REC.track?REC.n/TL.dur:30;REC.track=null;const ext=(mime||'video/webm').includes('mp4')?'mp4':'webm';res({blob:new Blob(parts,{type:mime||'video/webm'}),ext,dur:TL.dur,fps})};
  rec.onerror=e=>rej(e.error||new Error('recorder'));
  rec.start(1000);const iv=setInterval(()=>{if(!PL.on)return;$('#rSt').textContent=`வீடியோ ${V.no}: ${fmtT(PL.t)} / ${fmtT(TL.dur)}`},500);
  setTimeout(()=>startPlay(V,0,null,()=>{clearInterval(iv);setTimeout(()=>{try{rec.stop()}catch(e){}},350)}),150);
@@ -643,8 +770,8 @@ function fileBase(V){const p=planMap()[V.no];return`${pad2(V.no)}_${p?p.date:'no
 async function renderList(list){if(RQ.busy)return;if(!list.length){toast('உருவாக்க எதுவும் இல்லை');return}if(ST.errs.length){toast('முதலில் ① Batch பிழைகளைச் சரிசெய்யுங்கள்');return}
  RQ.busy=true;RQ.cancel=false;try{RQ.wake=navigator.wakeLock?await navigator.wakeLock.request('screen'):null}catch(e){RQ.wake=null}$('#rAll').disabled=$('#rOne').disabled=true;$('#rStop').disabled=false;await fontsReady();const q=+$('#qSel').value,log=(m,c)=>$('#rLog').append(h('li',{class:c||''},m));
  if(!FS.ok)await ensureFS();
- for(const V of list){if(RQ.cancel)break;try{const r=await recordVideo(V,q);if(RQ.cancel&&r.dur&&PL.t<r.dur-0.5)break;const name=fileBase(V)+'.'+r.ext;let where;if(!window.showDirectoryPicker){await kset('rv:'+ST.batch+':'+V.no,{blob:r.blob,name});where='app-இல் சேமிக்கப்பட்டது (⑤ Schedule-இல் 📤 Share / ⬇ Save)'}else where=await saveOut([ST.batch,'videos'],name,r.blob);
-   ST.rendered[V.no]=name;await kset('rend:'+ST.batch,ST.rendered);log(`✓ ${name} (${(r.blob.size/1048576).toFixed(1)} MB) → ${where}`,'t-ok')}catch(e){log(`வீடியோ ${V.no}: பிழை — ${e.message}`,'t-bad')}}
+ for(const V of list){if(RQ.cancel)break;try{let r=null;try{r=await recordSmooth(V,q)}catch(e){if(RQ.cancel)break;log(`வீடியோ ${V.no}: புதிய முறை வேலை செய்யவில்லை (${e.message}) — பழைய முறையில் உருவாக்குகிறது`,'t-bad');r=null}if(!r)r=await recordVideo(V,q);if(RQ.cancel&&r.dur&&PL.t<r.dur-0.5)break;const name=fileBase(V)+'.'+r.ext;let where;if(!window.showDirectoryPicker){await kset('rv:'+ST.batch+':'+V.no,{blob:r.blob,name});where='app-இல் சேமிக்கப்பட்டது (⑤ Schedule-இல் 📤 Share / ⬇ Save)'}else where=await saveOut([ST.batch,'videos'],name,r.blob);
+   ST.rendered[V.no]=name;await kset('rend:'+ST.batch,ST.rendered);log(`✓ ${name} (${(r.blob.size/1048576).toFixed(1)} MB) → ${where}`,'t-ok');if(r.fps<24)log(`⚠ வீடியோ ${V.no}: ${r.fps.toFixed(0)} fps மட்டும் — render நடக்கும்போது இந்த window மறைக்கப்பட்டது/minimize ஆனது. இது தடுமாறி ஓடும்; இந்த window-ஐ திரையில் வைத்து மீண்டும் render செய்யுங்கள்.`,'t-bad')}catch(e){log(`வீடியோ ${V.no}: பிழை — ${e.message}`,'t-bad')}}
  RQ.busy=false;try{RQ.wake&&RQ.wake.release()}catch(e){}$('#rAll').disabled=$('#rOne').disabled=false;$('#rStop').disabled=true;$('#rSt').textContent=RQ.cancel?'நிறுத்தப்பட்டது.':'முடிந்தது ✓ அடுத்து ⑤ Schedule.';setStage(curV()?curV().format:'short',0.5);drawPreview(0);renderList_();renderPub();
  if(!RQ.cancel&&ST.V.every(V=>ST.rendered[V.no]))tick(4)}
 
@@ -711,16 +838,34 @@ async function doParse(save){const txt=$('#src').value,r=parseBatch(txt);ST.V=r.
  r.errs.forEach(e=>ul.append(h('li',{class:'t-bad'},e)));r.warns.forEach(e=>ul.append(h('li',{class:'t-warn'},e)));$('#fixCopy').style.display=r.errs.length?'':'none';
  $('#pSt').innerHTML='';$('#pSt').append(r.errs.length?h('span',{class:'t-bad'},`${r.errs.length} பிழை — சரிசெய்ய வேண்டும்`):h('span',{class:'t-ok'},`✓ ${r.vids.length} வீடியோக்கள், ${r.vids.reduce((a,V)=>a+V.qs.length,0)} கேள்விகள்`));
  if(save){ST.src=txt;await kset('src:'+ST.batch,txt);const L=(await kget('batches'))||[],b=L.find(x=>x.id===ST.batch);if(b){b.n=r.vids.length;await kset('batches',L)}await listBatches();
-  if(!r.errs.length){const H=((await kget('hist'))||[]).filter(x=>x.b!==ST.batch);r.vids.forEach(V=>V.qs.forEach(q=>H.push({b:ST.batch,k:qKey(q),t:(GAME(q.type)||q.type==='choose'?`[${q.type}] ${q.emoji} ${q.opts.join('/')} `:'')+q.text+' → '+q.ans})));await kset('hist',H.slice(-4000));await loadHist()}}
+  if(!r.errs.length){const H=((await kget('hist'))||[]).filter(x=>x.b!==ST.batch);r.vids.forEach(V=>V.qs.forEach(q=>H.push({b:ST.batch,k:qKey(q),a:bigAns(q),t:(GAME(q.type)||q.type==='choose'?`[${q.type}] ${q.emoji} ${q.opts.join('/')} `:'')+q.text+' → '+q.ans})));await kset('hist',H.slice(-4000));await loadHist()}}
  if(!r.errs.length&&r.vids.length)tick(1);await loadVoices();renderList_();renderChunks();fillPv();renderPub()}
-async function loadHist(){const H=(await kget('hist'))||[];ST.hist=H.filter(x=>x.b!==ST.batch).map(x=>x.k);ST.histT=H.filter(x=>x.b!==ST.batch).map(x=>x.t);$('#histSum').textContent=`முந்தைய batch-களில் ${H.length} கேள்விகள் பதிவாகியுள்ளன. Gemini கட்டளையில் கடைசி 250 சேர்க்கப்படும், மீண்டும் வராமல் இருக்க.`}
+async function loadHist(){const H=(await kget('hist'))||[],O=H.filter(x=>x.b!==ST.batch);ST.hist=O.map(x=>x.k);ST.histT=O.map(x=>x.t);
+ ST.histA=new Set(O.map(x=>x.a!=null?x.a:(()=>{if(/^\[/.test(x.t))return '';const m=String(x.t).split(' → ');const a=norm(m[m.length-1]);return a.length>=3&&!/^\d+$/.test(a)?a:''})()).filter(Boolean));
+ ST.histTok=O.filter(x=>!/^\[/.test(x.t)).map(x=>({t:x.t,k:toks(String(x.t).split(' → ')[0])})).filter(o=>o.k.size>=4);
+ $('#histSum').textContent=`முந்தைய batch-களில் ${O.length} கேள்விகள், ${ST.histA.size} விடைகள் பதிவாகியுள்ளன. Gemini கட்டளை அவற்றைத் தவிர்க்கச் சொல்லும்; மீண்டும் வந்தால் ✓ சரிபார் பிழையாகக் காட்டும்.`}
 
 /* ================= tabs & wiring ================= */
 function show(n){$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.s==n));$$('main>section').forEach(s=>s.classList.toggle('on',s.id==='s'+n));
  if(n==3||n==4){const host=n==3?$('#stageHost'):$('#stageHost2');if(cv.parentNode!==host)host.append(cv);if(!RQ.busy)fillPv()}if(n==2)renderChunks();if(n==5)renderPub();if(n!=3&&n!=4&&PL.on&&!RQ.busy)stopPlay(false)}
 $$('#tabs button').forEach(b=>b.onclick=()=>show(+b.dataset.s));
 $('#fConnect').onclick=async()=>{try{if(FS.dir&&!FS.ok&&(await FS.dir.requestPermission({mode:'readwrite'}))==='granted')FS.ok=true;else{const d=await showDirectoryPicker({id:'pauseanswer',mode:'readwrite'});FS.dir=d;FS.ok=true;await kset('dir',d)}}catch(e){if(e.name!=='AbortError')alert(e.message)}fsUI()};
-const MIXP={kids:['missing','math','shell','odd','riddle','spot','pattern','emoji','choose','spell','science','path','tamil','gk','memory'],all:['riddle','gk','shell','logic','science','spot','pattern','vocab','choose','emoji','math','path','odd','gk','memory']},
+const QUALITY=`LANGUAGE: ENGLISH ONLY. The audience is worldwide (including Tamil families abroad). Do not write any Tamil words, no TA: lines and no "tamil" question type.
+
+QUALITY CHECK — check EVERY question before you write it; if it fails, replace it:
+1. The answer is 100% correct and exactly one option is right.
+2. Nothing in the question or its emoji gives the answer away. BAD: 🏀 + 🗑️ = ? → Basketball (the 🏀 emoji already IS a basketball). GOOD: ⚽ + 🧺 = ? → Basketball.
+3. Emoji word puzzles: the answer must be ONE real thing with its own name, made from the pictures (GOOD: ☀️ + 🌼 = Sunflower, 🌧️ + 🏹 = Rainbow, ⭐ + 🐟 = Starfish). BAD: 🥥 + 🌳 = Coconut tree (that only lists what is shown). Never show an emoji that is itself the answer.
+4. The wording makes sense when read aloud, and the options fit the question (same kind of thing).
+5. Maths: at most ONE maths question per video, only when the plan lists "math"; never two maths videos in a row.
+6. General knowledge = COMMON everyday knowledge that most families know or can guess (animals, food, the body, home, weather, sports, famous places), told with a surprising fact. No exam facts, dates, capitals of small countries or long numbers.
+7. Kids questions use simple words a 6-year-old knows.
+8. Options are all the same kind of thing and all believable for the question. BAD: "Which vehicle drives on the road?" with Banana as an option. No silly joke options inside the options.
+9. No overused objects: banana, apple, cat, dog, ball and car may each appear at most once in the whole batch (question, options or emoji). Use fresh, varied objects.
+10. TRUST: every fact must be true and well known to be true (the kind found in any encyclopedia). No myths, no disputed "fun facts", no exact numbers you are not sure of. Explanations give the real reason in one short line.
+11. FAMILY LEVEL: each question should be fun for a 7-year-old AND make a parent think for a second. Mix easy wins with real "think about it" questions (logic, patterns, odd one out with a reason, everyday science).
+12. NO REPEATS: no question and no answer from the "already used" lists below, and no answer used twice inside this batch.`;
+const MIXP={kids:['missing','math','shell','odd','riddle','spot','pattern','emoji','choose','spell','science','path','vocab','gk','memory'],all:['riddle','gk','shell','logic','science','spot','pattern','vocab','choose','emoji','math','path','odd','gk','memory']},
  MIXT=['animals','space','food','the human body','the ocean','sports and games','countries and flags','inventions','plants and trees','weather','everyday life in Sri Lanka and India','money and shopping','music and colours','transport','history of everyday things','insects','school life','the home'];
 const GAME_SPEC=`NEW GAME TYPES (use them exactly like this):
 - shell = "follow the ball". The app animates 3 cups shuffling; the viewer follows the ball. Q: shell | <ball emoji: ⚽ 💎 🍓 🐣 ⭐> | Follow the <ball/gem/…>! | A, B, C | <A, B or C> | <short fun line> . Pick a different answer letter each time.
@@ -728,7 +873,7 @@ const GAME_SPEC=`NEW GAME TYPES (use them exactly like this):
 - path = "find the path": the app draws 3 tangled lines from 3 starts to 3 ends; only one end has the goal. Q: path | <goal emoji: 🎁 🧀 🏠 🍯 🏆> | Which path reaches the <goal>? | <3 starts: A, B, C or 3 emojis like 🐭, 🐱, 🐶> | <the start that wins> | <short line> .
 - memory = "memory test": the app shows 4-8 emojis for a few seconds, then hides ONE. Q: memory | 🧠 | Remember these! Which one disappears? | <4-8 different emojis, kids 4-6, all 6-8> | <the one that disappears> | <short line> .
 - choose = "this or that" ice-breaker, no wrong answer, invites comments. Q: choose | 🤔 | <Would you rather … / Which do you pick?> | <emoji + word>, <emoji + word> | - | <optional fun fact about one choice> . At most ONE choose question per video, never as question 1.`;
-$('#gCmd').onclick=async()=>{const n=+$('#gN').value,a=$('#gAud').value,tp=$('#gTopics').value.trim(),avoid=(ST.histT||[]).slice(-250),long=$('#gLong').checked;
+$('#gCmd').onclick=async()=>{const n=+$('#gN').value,a=$('#gAud').value,tp=$('#gTopics').value.trim(),avoid=(ST.histT||[]).slice(-400),long=$('#gLong').checked;
  const M=(await kget('mixOff'))||{kids:0,all:6,topic:0},plan=[];if(M.v!==2){M.kids=0;M.all=6;M.v=2}
  for(let k=0;k<n;k++){const isLong=long&&k===n-1;if(isLong){plan.push(`${k+1}: LONG weekly challenge — 10-15 questions, mixed types including one shell and one spot`);continue}
   const aud=a==='mix'?(k%2?'all':'kids'):a,P=MIXP[aud],o=M[aud];const Lp=P.length,ty=[P[o%Lp],P[(o+1)%Lp],P[(o+2)%Lp]];M[aud]=(o+3)%Lp;const topic=MIXT[(M.topic++)%MIXT.length];
@@ -745,10 +890,16 @@ MAKE PEOPLE WATCH TO THE END AND WATCH AGAIN:
 - Multiple-choice options: all believable, one of them a little funny; never obvious. Prefer "which is bigger / faster / older / heavier", everyday mysteries, "most people get this wrong", surprising science and nature facts.
 - HOOK makes a promise or a challenge ("Only 1 in 10 gets #3 😳", "Beat my score: 3/3?"). CAPTION asks for the score and says "watch again if you missed one".
 
+${QUALITY}
+
 DIFFICULTY: kids = easy and fun. all = CURIOUS, not hard: questions most people can answer after a moment of thinking, with a surprising "aha!" fact in the explanation. Avoid exam-style or obscure questions. Level 2-3 mostly, one level-4 question at most per video.
 
-${GAME_SPEC}`+(avoid.length?`\n\nThese questions were already used — never repeat them or make near-copies:\n${avoid.map(s=>'- '+s).join('\n')}`:''))};
+${GAME_SPEC}`+(ST.histA&&ST.histA.size?`\n\nThese ANSWERS were already used — no question may have any of them as its answer:\n${[...ST.histA].join(', ')}`:'')+(avoid.length?`\n\nThese questions were already used — never repeat them or make near-copies:\n${avoid.map(s=>'- '+s).join('\n')}`:''))};
 $('#parse').onclick=()=>doParse(true);
+$('#reviewCopy').onclick=()=>copy(`REVIEW
+Check every question of the batch you just gave me against these rules. Replace every question that breaks a rule with a better, more interesting one (same type and plan). Then give me the COMPLETE corrected batch again in one code block, and after it a short list of what you changed.
+
+${QUALITY}`);
 $('#fixCopy').onclick=()=>copy('FIX\n'+ST.errs.join('\n')+'\n\nGive me the COMPLETE corrected batch again in one code block.');
 $('#batchSel').onchange=e=>openBatch(e.target.value);
 const BX_KEYS=['src','mode','pstart','pub'];
@@ -794,11 +945,11 @@ $('#rStop').onclick=()=>{RQ.cancel=true;RQ.stopNow&&RQ.stopNow()};
 $('#pSave').onclick=async()=>{if(!ST.V.length)return;const plan=buildPlan(),st=$('#pSaveSt');try{if(await ensureFS()){try{const d=await sub([ST.batch],false),old=JSON.parse(await (await (await d.getFileHandle('publish_plan.json')).getFile()).text());plan.items.forEach(it=>{const o=(old.items||[]).find(x=>x.file===it.file);if(o&&o.status){['youtube','facebook'].forEach(k=>{if(o.status[k]==='scheduled')it.status[k]='scheduled'});if(o.youtube_id)it.youtube_id=o.youtube_id;if(o.facebook_id)it.facebook_id=o.facebook_id}})}catch(e){}}
  const a=await saveOut([ST.batch],'publish_plan.json',new Blob([JSON.stringify(plan,null,2)],{type:'application/json'}));
  await saveOut([ST.batch],'schedule.csv',new Blob([csvOf(plan)],{type:'text/csv'}));await saveOut([ST.batch],'script.txt',new Blob([ST.src],{type:'text/plain'}));st.className='t-ok';st.textContent='✓ சேமிக்கப்பட்டது: '+a.replace('publish_plan.json','')}catch(e){st.className='t-bad';st.textContent='பிழை: '+e.message}};
-$('#cSave').onclick=async()=>{ST.cfg={think:$('#cThink').value,name:$('#cName').value.trim(),mascot:$('#cMascot').value.trim(),yt:$('#cYt').value.trim(),fb:$('#cFb').value.trim(),tags:$('#cTags').value};await kset('cfg',ST.cfg);$('#cSt').textContent='✓ சேமிக்கப்பட்டது';renderPub()};
+$('#cSave').onclick=async()=>{ST.cfg={tamil:$('#cTamil').checked,think:$('#cThink').value,name:$('#cName').value.trim(),mascot:$('#cMascot').value.trim(),yt:$('#cYt').value.trim(),fb:$('#cFb').value.trim(),tags:$('#cTags').value};await kset('cfg',ST.cfg);$('#cSt').textContent='✓ சேமிக்கப்பட்டது';renderPub()};
 $('#histClear').onclick=async()=>{if(confirm('எல்லா batch-களின் கேள்வி வரலாறும் அழிக்கப்படும். சரியா?')){await kset('hist',[]);await loadHist()}};
 document.addEventListener('keydown',e=>{if(e.target.matches('textarea,input'))return;if(e.code==='Space'&&$('#s3').classList.contains('on')){e.preventDefault();PL.on?stopPlay(false):$('#pvPlay').click()}});
 
-(async()=>{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}await fsRestore();const c=await kget('cfg');if(c){ST.cfg=c;$('#cThink').value=c.think||'7';$('#cName').value=c.name||'';$('#cMascot').value=c.mascot||'';$('#cYt').value=c.yt||'';$('#cFb').value=c.fb||'';$('#cTags').value=c.tags||''}else ST.cfg={name:'Pause & Answer',tags:$('#cTags').value};
+(async()=>{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}await fsRestore();const c=await kget('cfg');if(c){ST.cfg=c;$('#cThink').value=c.think||'7';$('#cTamil').checked=!!c.tamil;$('#cName').value=c.name||'';$('#cMascot').value=c.mascot||'';$('#cYt').value=c.yt||'';$('#cFb').value=c.fb||'';$('#cTags').value=c.tags||''}else ST.cfg={name:'Pause & Answer',tags:$('#cTags').value};
  const pt=await kget('ptimes');if(pt)$('#pTimes').value=pt;$('#pTz').textContent='நேர மண்டலம்: '+Intl.DateTimeFormat().resolvedOptions().timeZone;
  const L=(await kget('batches'))||[],cb=await kget('curBatch');if(cb&&L.find(b=>b.id===cb))await openBatch(cb);else if(L.length)await openBatch(L[L.length-1].id);else await newBatch();
 
