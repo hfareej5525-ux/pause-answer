@@ -578,8 +578,8 @@ function stopPlay(ended){const was=PL.on;PL.on=false;TW.postMessage(0);audioStop
 function uiTime(){if(!PL.TL)return;$('#pvT').textContent=`${fmtT(PL.t)} / ${fmtT(PL.TL.dur)}`;$('#pvSeek').value=Math.round(PL.t/PL.TL.dur*1000)}
 
 /* ================= voice chunks ================= */
-const PAUSE='<long pause>',MAXC=100;
-const STYLE='Read as a cheerful, warm quiz-show host for a family YouTube channel. Bright, friendly, clear and not too fast, like talking to curious children and their parents. Smile in your voice. When a line says "The answer is", sound happy and excited. Read any Tamil words naturally in Tamil. Pause for about two seconds at every <long pause> and never read the words "long pause".';
+const PAUSE=''/* no token in the script: newer voices read it aloud; an empty line is the pause */,MAXC=100;
+const STYLE='Read as a cheerful, warm quiz-show host for a family YouTube channel. Bright, friendly, clear and not too fast, like talking to curious children and their parents. Smile in your voice. When a line says "The answer is", sound happy and excited. Read any Tamil words naturally in Tamil. The script contains only words to speak, in paragraphs separated by empty lines: after every paragraph stay silent for about 1.5 seconds, and never pause long inside a sentence.';
 function allLines(){const out=[];ST.V.forEach(V=>vLines(V).forEach(l=>out.push({V,key:l.key,text:l.text,old:l.old})));return out}
 function chunks(){const out=[];let cur=[],t=0;allLines().forEach(l=>{const e=est(l.text);if(cur.length&&(cur[0].V!==l.V||t+e>MAXC)){out.push(cur);cur=[];t=0}/* one video per audio part: a mistake can never move a line into another video */cur.push(l);t+=e});if(cur.length)out.push(cur);return out}
 const vkey=(l)=>`vo:${ST.batch}:${vid(l.V)}:${l.key}:${hashStr(l.text)}`;
