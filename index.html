@@ -96,7 +96,7 @@ kbd{background:#0e0c1a;border:1px solid var(--line);border-radius:6px;padding:0 
   </div>
   <div class="row">
    <label>வீடியோக்கள்: <select id="gN"><option>10</option><option>15</option><option selected>20</option><option>30</option></select></label>
-   <label>யாருக்கு: <select id="gAud"><option value="mix">கலப்பு (சிறுவர் + எல்லோரும்)</option><option value="kids">சிறுவர் (5-10)</option><option value="all">எல்லோரும் (brain teasers)</option></select></label>
+   <label>யாருக்கு: <select id="gAud"><option value="all" selected>எல்லோரும் — குடும்பம் (பரிந்துரை)</option><option value="mix">கலப்பு (சிறுவர் + எல்லோரும்)</option><option value="kids">சிறுவர் மட்டும் (5-10) — YouTube-இல் "Made for kids"</option></select></label>
    <label><input type="checkbox" id="gLong" checked> வார "Weekly Challenge" நீண்ட வீடியோ சேர்</label>
    <button class="pri" id="gCmd">📋 Gemini கட்டளை</button>
   </div>
@@ -163,7 +163,8 @@ kbd{background:#0e0c1a;border:1px solid var(--line);border-radius:6px;padding:0 
  <div class="card"><h2>Schedule — YouTube + Facebook (bulk)</h2>
   <div class="row"><label>தொடக்கத் தேதி <input type="date" id="pStart"></label><label>நேரங்கள் <input type="text" id="pTimes" value="07:30, 18:30" style="min-width:120px" title="ஒரு நாளில் பல: 07:30, 18:30"></label><label><input type="checkbox" id="pLongSun" checked> நீண்ட வீடியோ ஞாயிறு மட்டும்</label><span class="mut" id="pTz"></span></div>
   <div class="card mob" style="background:#2a1f4a"><b>📱 Phone-இல்:</b> ஒவ்வொரு வீடியோ அட்டையிலும் <b>📤 Share</b> → <b>YouTube</b> (அல்லது Facebook / Meta Business Suite) → title/description-ஐ இங்கிருந்து copy-paste → Visibility → <b>Schedule</b> → தேதி, நேரம். <b>⬇ சேமி</b> அழுத்தினால் வீடியோ phone-இன் Downloads-க்குப் போகும்.</div>
-  <div class="row"><button class="pri" id="pSave">💾 publish_plan.json + schedule.csv சேமி</button><span id="pSaveSt" class="mut"></span></div>
+  <div class="row"><button class="pri" id="pSave">🚀 Publish (YouTube + Facebook)</button><span id="pSaveSt" class="mut"></span></div><div id="pPubSt" class="mut"></div>
+  <div class="mut" style="margin:4px 0 8px">📤 <b>🚀 Publish</b> அழுத்தினால்: plan இந்த channel folder-இல் சேமிக்கப்பட்டு, YouTube + Facebook-க்கு உடனே அனுப்பப்படும் (நேரம் கடந்த video-க்கள் வரிசை மாறாமல் அடுத்த நேரத்துக்கு நகரும்). இதற்கு laptop-இல் Publish helper ON-ஆக இருக்க வேண்டும்.</div>
   <div class="steps">
    <div><b>YouTube</b> — studio.youtube.com → Create → Upload videos → videos folder-இலிருந்து <b>15 வரை</b> ஒரே தடவையில் தேர்வு. ஒவ்வொன்றுக்கும் கீழே உள்ள Title / Description / Tags-ஐ copy செய்து, Audience அமைத்து, Visibility → <b>Schedule</b> → தேதி, நேரம்.</div>
    <div><b>Facebook</b> — business.facebook.com → Content → Create ▾ → <b>Bulk upload reels</b> → videos தேர்வு → ஒவ்வொன்றுக்கும் Caption paste → Schedule → தேதி, நேரம்.</div>
@@ -179,7 +180,7 @@ kbd{background:#0e0c1a;border:1px solid var(--line);border-radius:6px;padding:0 
   <div class="row"><label>Channel பெயர் <input type="text" id="cName" value="Pause & Answer"></label><label>Mascot பெயர் <input type="text" id="cMascot" value="Ollie"></label></div>
   <div class="row"><label>YouTube link <input type="url" id="cYt" placeholder="https://youtube.com/@…" style="min-width:300px"></label></div>
   <div class="row"><label>Facebook link <input type="url" id="cFb" placeholder="https://facebook.com/…" style="min-width:300px"></label></div>
-  <div class="row"><label>சிந்திக்கும் நேரம் (Shorts countdown) <select id="cThink"><option value="5">5 வினாடி</option><option value="6">6 வினாடி</option><option value="7" selected>7 வினாடி (பரிந்துரை)</option><option value="8">8 வினாடி</option><option value="10">10 வினாடி</option></select></label><span class="mut" style="font-size:12px">6+ வினாடி என்றால் பாதி நேரத்தில் ஒரு தவறான விடை ✕ ஆகும் (50:50) — பார்வையாளர் கடைசி வரை பார்ப்பார்.</span></div>
+  <div class="row"><label>சிந்திக்கும் நேரம் (Shorts countdown) <select id="cThink"><option value="5">5 வினாடி</option><option value="6" selected>6 வினாடி (பரிந்துரை)</option><option value="7">7 வினாடி</option><option value="8">8 வினாடி</option><option value="10">10 வினாடி</option></select></label><span class="mut" style="font-size:12px">6+ வினாடி என்றால் பாதி நேரத்தில் ஒரு தவறான விடை ✕ ஆகும் (50:50) — பார்வையாளர் கடைசி வரை பார்ப்பார்.</span></div>
   <div class="row"><label><input type="checkbox" id="cTamil"> கேள்விகளில் தமிழ் சொற்கள் அனுமதி (இயல்பு: English மட்டும் — உலகெங்கும் உள்ள பார்வையாளர்களுக்கு)</label></div>
   <div class="row"><label>எப்போதும் சேர்க்கும் hashtags <input type="text" id="cTags" value="quiz, puzzle, brainteaser, kidslearning" style="min-width:300px"></label></div>
   <div class="row"><button class="pri" id="cSave">சேமி</button><span id="cSt" class="mut"></span></div>
@@ -268,7 +269,7 @@ function parseBatch(txt){const seenA=new Map(),seenQ=new Map();const vids=[],err
    default:warns.push(`வரி ${ln+1}: "${k}:" தெரியாத field`)}});
  const seen=new Set();
  vids.forEach((V,i)=>{const at=`வீடியோ ${V.no}`;if(seen.has(V.no))errs.push(`${at}: no இரண்டு முறை வருகிறது`);seen.add(V.no);
-  if(!V.title)errs.push(`${at}: TITLE இல்லை`);if(!V.qs.length)errs.push(`${at}: Q: கேள்வி ஒன்றும் இல்லை`);
+  if(!V.title)errs.push(`${at}: TITLE இல்லை`);if(/\b(kids?|child(ren)?|toddlers?|preschool)\b/i.test((V.title||'')+' '+(V.hook||'')))warns.push(`${at}: TITLE/HOOK-இல் "kids/child" சொல் உள்ளது — YouTube இதை "made for kids" ஆகக் கருதி reach குறையும். "Only 1 in 10…" போன்ற challenge தலைப்பாக மாற்றுங்கள்.`);if(!V.qs.length)errs.push(`${at}: Q: கேள்வி ஒன்றும் இல்லை`);
   if(V.format==='short'&&V.qs.length>5)warns.push(`${at}: Short-க்கு ${V.qs.length} கேள்விகள் அதிகம் (3 பரிந்துரை)`);
   if(!THEMES[V.theme])V.theme=THEME_IDS[(V.no-1)%THEME_IDS.length];
   V.qs.forEach((q,j)=>{const qa=`${at}, கேள்வி ${j+1} (வரி ${q.line})`;if(!q.text)errs.push(`${qa}: கேள்வி text இல்லை`);
@@ -299,7 +300,7 @@ const est=t=>{const s=String(t||'');const w=s.split(/\s+/).filter(Boolean).lengt
 /* ================= timeline ================= */
 function buildTL(V){const T=[],vo=VO[vid(V)]||{},useV=ST.mode==='voice';
  const d=(k,text)=>useV&&vo[k]?vo[k].dur:(useV?est(text):0);
- const cnt=V.count||(V.format==='long'?6:(+ST.cfg.think||7));let t=0;
+ const cnt=V.count||(V.format==='long'?6:(+ST.cfg.think||6));let t=0;
  const push=(kind,dur,o)=>{T.push(Object.assign({kind,t0:t,dur},o));t+=dur};
  push('intro',Math.max(2.6,0.25+d('hook',V.hook||V.title)+0.5),{voice:'hook',vOff:0.25});
  V.qs.forEach((q,i)=>{push('q',Math.max(q.type==='shell'?3.4:2.6,0.4+d('q'+i,qSay(q,i,V))+0.3),{qi:i,voice:'q'+i,vOff:0.4});
@@ -486,7 +487,7 @@ function talkAmp(V,TL,t){const vo=VO[vid(V)];if(!vo||ST.mode!=='voice')return 0;
 
 function epNo(V){return(ST.ep0||1)+V.no-1}
 function qTheme(V,qi){const i=THEME_IDS.indexOf(V.theme);return qi==null||i<0?V.theme:THEME_IDS[(i+qi*3)%THEME_IDS.length]}
-function drawIntro(c,L,V,t,lt,talk,acc,W){const u=L.u,a=eBack(clamp(lt/0.5,0,1));badge(c,L,V.qs[0],V,clamp(lt/0.3,0,1));if(V.level)stars(c,L.cxm,L.v?L.dots[1]+10*u:L.dots[1],V.level,u);
+function drawIntro(c,L,V,t,lt,talk,acc,W){const u=L.u,a=0.93+0.07*eBack(clamp(lt/0.4,0,1));badge(c,L,V.qs[0],V,1);/* full card from the very first frame: that frame is what people see while scrolling and becomes the cover */if(V.level)stars(c,L.cxm,L.v?L.dots[1]+10*u:L.dots[1],V.level,u);
   c.save();c.translate(L.cxm,L.hookY);c.rotate(Math.sin(t*2)*0.02);c.scale(a,a);const w=L.hookW,hh=L.v?420*u:330*u;card(c,-w/2,-hh/2,w,hh,u,'#fff');
   drawText(c,V.hook||V.title,0,10*u,w-90*u,hh-110*u,L.v?96*u:88*u,'#1e1b4b',800);
   const ep=(V.format==='long'?'🏆 Weekly Challenge':'⏸ Daily Puzzle')+' #'+epNo(V);c.font=`800 ${38*u}px ${F_EN}`;const pw=c.measureText(ep).width+50*u;c.fillStyle='#7c3aed';rr(c,-pw/2,-hh/2-30*u,pw,60*u,30*u);c.fill();c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(ep,0,-hh/2+2*u);c.restore();
@@ -864,7 +865,9 @@ QUALITY CHECK — check EVERY question before you write it; if it fails, replace
 9. No overused objects: banana, apple, cat, dog, ball and car may each appear at most once in the whole batch (question, options or emoji). Use fresh, varied objects.
 10. TRUST: every fact must be true and well known to be true (the kind found in any encyclopedia). No myths, no disputed "fun facts", no exact numbers you are not sure of. Explanations give the real reason in one short line.
 11. FAMILY LEVEL: each question should be fun for a 7-year-old AND make a parent think for a second. Mix easy wins with real "think about it" questions (logic, patterns, odd one out with a reason, everyday science).
-12. NO REPEATS: no question and no answer from the "already used" lists below, and no answer used twice inside this batch.`;
+12. NO REPEATS: no question and no answer from the "already used" lists below, and no answer used twice inside this batch.
+13. TITLE + HOOK = a challenge for grown-ups and families, never "for kids": do NOT use the words kids, kid, child, children, toddler, preschool or "for your child" in TITLE or HOOK. Good: "Only 1 in 10 spots the final twist 🎨", "95% get #3 wrong 🤯", "Can you beat a 10-year-old? 🧠", "Adults fail this easy test 😅". The HOOK names the hardest question ("#3 fools almost everyone!") so people stay to the end.
+14. ORDER: easiest question first, hardest LAST.`;
 const MIXP={kids:['missing','math','shell','odd','riddle','spot','pattern','emoji','choose','spell','science','path','vocab','gk','memory'],all:['riddle','gk','shell','logic','science','spot','pattern','vocab','choose','emoji','math','path','odd','gk','memory']},
  MIXT=['animals','space','food','the human body','the ocean','sports and games','countries and flags','inventions','plants and trees','weather','everyday life in Sri Lanka and India','money and shopping','music and colours','transport','history of everyday things','insects','school life','the home'];
 const GAME_SPEC=`NEW GAME TYPES (use them exactly like this):
@@ -942,9 +945,9 @@ $('#rAll').onclick=()=>renderList(ST.V.filter(V=>!($('#rSkip').checked&&ST.rende
 $('#rOne').onclick=()=>{const V=curV();if(V)renderList([V])};
 $('#rStop').onclick=()=>{RQ.cancel=true;RQ.stopNow&&RQ.stopNow()};
 ['#pStart','#pTimes','#pLongSun'].forEach(s=>$(s).addEventListener('change',async()=>{await kset('pstart:'+ST.batch,$('#pStart').value);await kset('ptimes',$('#pTimes').value);renderPub()}));
-$('#pSave').onclick=async()=>{if(!ST.V.length)return;const plan=buildPlan(),st=$('#pSaveSt');try{if(await ensureFS()){try{const d=await sub([ST.batch],false),old=JSON.parse(await (await (await d.getFileHandle('publish_plan.json')).getFile()).text());plan.items.forEach(it=>{const o=(old.items||[]).find(x=>x.file===it.file);if(o&&o.status){['youtube','facebook'].forEach(k=>{if(o.status[k]==='scheduled')it.status[k]='scheduled'});if(o.youtube_id)it.youtube_id=o.youtube_id;if(o.facebook_id)it.facebook_id=o.facebook_id}})}catch(e){}}
+$('#pSave').onclick=async()=>{if(!ST.V.length)return;const plan=buildPlan(),st=$('#pSaveSt');let inFolder=false;try{if(await ensureFS()){inFolder=true;try{const d=await sub([ST.batch],false),old=JSON.parse(await (await (await d.getFileHandle('publish_plan.json')).getFile()).text());plan.items.forEach(it=>{const o=(old.items||[]).find(x=>x.file===it.file);if(o&&o.status){['youtube','facebook'].forEach(k=>{if(o.status[k]==='scheduled')it.status[k]='scheduled'});if(o.youtube_id)it.youtube_id=o.youtube_id;if(o.facebook_id)it.facebook_id=o.facebook_id}})}catch(e){}}
  const a=await saveOut([ST.batch],'publish_plan.json',new Blob([JSON.stringify(plan,null,2)],{type:'application/json'}));
- await saveOut([ST.batch],'schedule.csv',new Blob([csvOf(plan)],{type:'text/csv'}));await saveOut([ST.batch],'script.txt',new Blob([ST.src],{type:'text/plain'}));st.className='t-ok';st.textContent='✓ சேமிக்கப்பட்டது: '+a.replace('publish_plan.json','')}catch(e){st.className='t-bad';st.textContent='பிழை: '+e.message}};
+ await saveOut([ST.batch],'schedule.csv',new Blob([csvOf(plan)],{type:'text/csv'}));await saveOut([ST.batch],'script.txt',new Blob([ST.src],{type:'text/plain'}));st.className='t-ok';st.textContent='✓ சேமிக்கப்பட்டது: '+a.replace('publish_plan.json','');if(inFolder)pubNow('3_Education',$('#pPubSt'));else{$('#pPubSt').textContent='(இந்தச் சாதனத்தில் folder இல்லை — laptop studio-வில் 🚀 Publish அழுத்துங்கள்)'}}catch(e){st.className='t-bad';st.textContent='பிழை: '+e.message}};
 $('#cSave').onclick=async()=>{ST.cfg={tamil:$('#cTamil').checked,think:$('#cThink').value,name:$('#cName').value.trim(),mascot:$('#cMascot').value.trim(),yt:$('#cYt').value.trim(),fb:$('#cFb').value.trim(),tags:$('#cTags').value};await kset('cfg',ST.cfg);$('#cSt').textContent='✓ சேமிக்கப்பட்டது';renderPub()};
 $('#histClear').onclick=async()=>{if(confirm('எல்லா batch-களின் கேள்வி வரலாறும் அழிக்கப்படும். சரியா?')){await kset('hist',[]);await loadHist()}};
 document.addEventListener('keydown',e=>{if(e.target.matches('textarea,input'))return;if(e.code==='Space'&&$('#s3').classList.contains('on')){e.preventDefault();PL.on?stopPlay(false):$('#pvPlay').click()}});
@@ -954,6 +957,18 @@ document.addEventListener('keydown',e=>{if(e.target.matches('textarea,input'))re
  const L=(await kget('batches'))||[],cb=await kget('curBatch');if(cb&&L.find(b=>b.id===cb))await openBatch(cb);else if(L.length)await openBatch(L[L.length-1].id);else await newBatch();
 
  $('#stageHost').append(cv);fillPv()})();
+
+/* 🚀 Publish: save the plan, then ask the Publish helper on this computer (_tools/uploader, 127.0.0.1:8765) to upload now */
+async function pubNow(channel,st){const say=(t,c)=>{st.textContent=t;st.className=c||'mut';st.style.display='block'};
+ try{const r=await fetch('http://127.0.0.1:8765/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({channel})});const j=await r.json();if(j.error){say('⚠ '+j.error,'t-bad bad');return}
+  say(j.started?'🚀 YouTube + Facebook-க்கு அனுப்புகிறது…':'🚀 வேறு upload ஏற்கனவே நடக்கிறது — முடிந்ததும் இதுவும் சேரும்…');
+  for(let i=0;i<1800;i++){await new Promise(z=>setTimeout(z,2000));let s;try{s=await (await fetch('http://127.0.0.1:8765/status')).json()}catch(e){break}
+   const L=(s.lines||[]).map(x=>x.replace(/^\S+ \S+\s+/,''));const last=L.filter(x=>x.trim()).slice(-1)[0]||'';
+   if(s.running){say('🚀 '+last.slice(0,160));continue}
+   const done=L.find(x=>x.startsWith('Done.'))||last,bad=L.filter(x=>x.includes('✗'));
+   say((bad.length?'⚠ ':'✓ ')+done+(bad.length?'\n'+bad.slice(0,3).join('\n').slice(0,400):''),bad.length?'t-bad bad':'t-ok ok');st.style.whiteSpace='pre-wrap';return}}
+ catch(e){say('📤 Plan சேமிக்கப்பட்டது. ஆனால் Publish helper இயங்கவில்லை: _tools\\uploader\\"4 Publish helper (ON-OFF).bat"-ஐ ஒருமுறை ஓட்டுங்கள் (அதன்பின் தானாக). இப்போதைக்கு channel folder-இல் உள்ள "Upload to YouTube and Facebook.bat" பயன்படுத்தலாம்.','t-bad bad')}}
+
 </script>
 </body>
 </html>
