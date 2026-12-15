@@ -859,17 +859,18 @@ QUALITY CHECK — check EVERY question before you write it; if it fails, replace
 3. Emoji word puzzles: the answer must be ONE real thing with its own name, made from the pictures (GOOD: ☀️ + 🌼 = Sunflower, 🌧️ + 🏹 = Rainbow, ⭐ + 🐟 = Starfish). BAD: 🥥 + 🌳 = Coconut tree (that only lists what is shown). Never show an emoji that is itself the answer.
 4. The wording makes sense when read aloud, and the options fit the question (same kind of thing).
 5. Maths: at most ONE maths question per video, only when the plan lists "math"; never two maths videos in a row.
-6. General knowledge = COMMON everyday knowledge that most families know or can guess (animals, food, the body, home, weather, sports, famous places), told with a surprising fact. No exam facts, dates, capitals of small countries or long numbers.
+6. NO GENERAL KNOWLEDGE / TRIVIA at all: every question must be solvable by THINKING or LOOKING (IQ, logic, pattern, observation, memory, lateral thinking), never by knowing a fact. If a person who never went to school could still solve it by thinking, it is good.
 7. Kids questions use simple words a 6-year-old knows.
 8. Options are all the same kind of thing and all believable for the question. BAD: "Which vehicle drives on the road?" with Banana as an option. No silly joke options inside the options.
 9. No overused objects: banana, apple, cat, dog, ball and car may each appear at most once in the whole batch (question, options or emoji). Use fresh, varied objects.
 10. TRUST: every fact must be true and well known to be true (the kind found in any encyclopedia). No myths, no disputed "fun facts", no exact numbers you are not sure of. Explanations give the real reason in one short line.
-11. FAMILY LEVEL: each question should be fun for a 7-year-old AND make a parent think for a second. Mix easy wins with real "think about it" questions (logic, patterns, odd one out with a reason, everyday science).
+11. FAMILY LEVEL: each question is fun for a 10-year-old AND makes a parent stop and think for a second. SIMPLE to read (one short line), CURIOUS to solve: patterns, "which one is different and why", tiny logic stories, picture/emoji puzzles, trick questions with a fair answer, mini games. Never long or complicated wording.
 12. NO REPEATS: no question and no answer from the "already used" lists below, and no answer used twice inside this batch.
 13. TITLE + HOOK = a challenge for grown-ups and families, never "for kids": do NOT use the words kids, kid, child, children, toddler, preschool or "for your child" in TITLE or HOOK. Good: "Only 1 in 10 spots the final twist 🎨", "95% get #3 wrong 🤯", "Can you beat a 10-year-old? 🧠", "Adults fail this easy test 😅". The HOOK names the hardest question ("#3 fools almost everyone!") so people stay to the end.
 14. ORDER: easiest question first, hardest LAST.`;
-const MIXP={kids:['missing','math','shell','odd','riddle','spot','pattern','emoji','choose','spell','science','path','vocab','gk','memory'],all:['riddle','gk','shell','logic','science','spot','pattern','vocab','choose','emoji','math','path','odd','gk','memory']},
+const MIXP={kids:['pattern','shell','odd','riddle','spot','emoji','path','memory','logic','math','choose','pattern','spot','riddle','odd'],all:['logic','shell','pattern','spot','riddle','emoji','path','odd','memory','math','choose','logic','pattern','riddle','spot']},/* puzzles and IQ only — no trivia */
  MIXT=['animals','space','food','the human body','the ocean','sports and games','countries and flags','inventions','plants and trees','weather','everyday life in Sri Lanka and India','money and shopping','music and colours','transport','history of everyday things','insects','school life','the home'];
+const HOOKS=['Only 1 in 10 gets all three 🧠','95% get #3 wrong 🤯','Your brain will lie to you on #3','Pause NOW if you think you are smart','Can you beat a 10-year-old?','5 seconds each. Go!','Most adults fail the last one','Don\'t blink on #2 👀','This one broke the comments','Genius test: 3 questions','I bet you miss #3','Sharp eyes only 👁️','Look again… #2 is a trick','Teachers get #3 wrong','Family challenge: who wins?','Easy… until #3','Your IQ in 30 seconds','Nobody got #3 yesterday','Score 3/3 and you are a genius','Try this before you scroll','Only fast brains finish this','Watch the cups. Don\'t look away!','#1 easy. #2 hard. #3 impossible?','Can you spot it in 5 seconds?','Beat my score: 3/3?','Kids beat adults at #2 😅','Think twice on #3','Quick brain warm-up ☕','The answer to #3 will annoy you','One trick question is hiding here'];
 const GAME_SPEC=`NEW GAME TYPES (use them exactly like this):
 - shell = "follow the ball". The app animates 3 cups shuffling; the viewer follows the ball. Q: shell | <ball emoji: ⚽ 💎 🍓 🐣 ⭐> | Follow the <ball/gem/…>! | A, B, C | <A, B or C> | <short fun line> . Pick a different answer letter each time.
 - spot = "spot the different one". The app shows a grid of one emoji with ONE look-alike hidden inside. Q: spot | <main emoji> | Find the different one! | <look-alike emoji> | <same look-alike emoji> | <short line> . Use pairs that are similar but clearly different when looked at: 🐱/😺 🙂/🙃 🍎/🍅 🐟/🐠 🌕/🌝 🕐/🕑 🐻/🐼 🚗/🚕 ⭐/🌟 🍋/🍊 🐶/🐺 ❄️/💧.
@@ -879,8 +880,8 @@ const GAME_SPEC=`NEW GAME TYPES (use them exactly like this):
 $('#gCmd').onclick=async()=>{const n=+$('#gN').value,a=$('#gAud').value,tp=$('#gTopics').value.trim(),avoid=(ST.histT||[]).slice(-400),long=$('#gLong').checked;
  const M=(await kget('mixOff'))||{kids:0,all:6,topic:0},plan=[];if(M.v!==2){M.kids=0;M.all=6;M.v=2}
  for(let k=0;k<n;k++){const isLong=long&&k===n-1;if(isLong){plan.push(`${k+1}: LONG weekly challenge — 10-15 questions, mixed types including one shell and one spot`);continue}
-  const aud=a==='mix'?(k%2?'all':'kids'):a,P=MIXP[aud],o=M[aud];const Lp=P.length,ty=[P[o%Lp],P[(o+1)%Lp],P[(o+2)%Lp]];M[aud]=(o+3)%Lp;const topic=MIXT[(M.topic++)%MIXT.length];
-  plan.push(`${k+1}: audience ${aud} · question types ${ty.join(' + ')} · main topic ${topic}`)}
+  const aud=a==='mix'?(k%2?'all':'kids'):a,P=MIXP[aud],o=M[aud];const hk=HOOKS[((M.hook=(M.hook||0)+1))%HOOKS.length];const Lp=P.length,ty=[P[o%Lp],P[(o+1)%Lp],P[(o+2)%Lp]];M[aud]=(o+3)%Lp;const topic=MIXT[(M.topic++)%MIXT.length];
+  plan.push(`${k+1}: audience ${aud} · question types ${ty.join(' + ')} · theme ${topic} · HOOK in this style (your own words, fitting these questions): "${hk}"`)}
  await kset('mixOff',M);
  copy(`BATCH ${n}\nAudience: ${a}${tp?'\nTopics: '+tp:''}\nWeekly LONG challenge video: ${long?'yes (as the last video)':'no'}
 
@@ -890,12 +891,12 @@ ${plan.join('\n')}
 MAKE PEOPLE WATCH TO THE END AND WATCH AGAIN:
 - Question 1 is quick and easy (instant win), question 2 is surprising, question 3 is the "only few get this" one.
 - Every question must look and feel different from the one before (different type, different emoji, different topic angle).
-- Multiple-choice options: all believable, one of them a little funny; never obvious. Prefer "which is bigger / faster / older / heavier", everyday mysteries, "most people get this wrong", surprising science and nature facts.
+- Multiple-choice options: all believable, one of them a little funny; never obvious. Prefer "which one is different and WHY", "what comes next", "how many…", tiny logic stories, "most people get this wrong" trick questions. NO trivia or general knowledge: every answer is found by thinking or looking.
 - HOOK makes a promise or a challenge ("Only 1 in 10 gets #3 😳", "Beat my score: 3/3?"). CAPTION asks for the score and says "watch again if you missed one".
 
 ${QUALITY}
 
-DIFFICULTY: kids = easy and fun. all = CURIOUS, not hard: questions most people can answer after a moment of thinking, with a surprising "aha!" fact in the explanation. Avoid exam-style or obscure questions. Level 2-3 mostly, one level-4 question at most per video.
+DIFFICULTY: kids = easy and fun. all = CURIOUS, not hard: puzzles most people can solve after a moment of thinking, with a satisfying "aha!" explanation of the trick. Avoid exam-style or obscure questions. Level 2-3 mostly, one level-4 question at most per video.
 
 ${GAME_SPEC}`+(ST.histA&&ST.histA.size?`\n\nThese ANSWERS were already used — no question may have any of them as its answer:\n${[...ST.histA].join(', ')}`:'')+(avoid.length?`\n\nThese questions were already used — never repeat them or make near-copies:\n${avoid.map(s=>'- '+s).join('\n')}`:''))};
 $('#parse').onclick=()=>doParse(true);
